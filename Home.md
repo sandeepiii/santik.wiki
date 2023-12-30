@@ -1,0 +1,35 @@
+Welcome to the santik wiki!
+The high IO utilization is an issue common to alot of systems as storage is generally the slowest performing hardware. Use the below query to identify the high IO causing queries and along with that doing a quick check for expensive operators in terms of IO.
+
+SELECT TOP 10
+qs.execution_count,
+qs.total_elapsed_time,
+qs.total_logical_reads,
+qs.total_logical_writes,
+qs.total_physical_reads,
+SUBSTRING(qt.text, (qs.statement_start_offset/2) + 1,
+(CASE WHEN qs.statement_end_offset = -1
+THEN LEN(CONVERT(nvarchar(max), qt.text)) * 2
+ELSE qs.statement_end_offset
+END - qs.statement_start_offset)/2) AS [Individual Query],
+qp.query_plan,
+CASE
+WHEN CAST(qp.query_plan AS NVARCHAR(MAX)) LIKE '%Scan%' THEN 'Warning: Scan Operation'
+ELSE ''
+END AS ScanOperationWarning,
+CASE
+WHEN CAST(qp.query_plan AS NVARCHAR(MAX)) LIKE '%Table Scan%' THEN 'Warning: Table Scan'
+ELSE ''
+END AS TableScanWarning,
+CASE
+WHEN CAST(qp.query_plan AS NVARCHAR(MAX)) LIKE '%Nested Loops%' OR CAST(qp.query_plan AS NVARCHAR(MAX)) LIKE '%Merge Join%' THEN 'Warning: Potentially Inefficient Join'
+ELSE ''
+END AS InefficientJoinWarning
+FROM
+sys.dm_exec_query_stats AS qs
+CROSS APPLY
+sys.dm_exec_sql_text(qs.sql_handle) AS qt
+CROSS APPLY
+sys.dm_exec_query_plan(qs.plan_handle) AS qp
+ORDER BY
+qs.total_logical_reads + qs.total_logical_writes DESC;
