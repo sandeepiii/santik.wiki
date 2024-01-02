@@ -57,5 +57,16 @@ All client and servers should be joined to a domain.
 If the clients and servers are in different domains then a two-way trust must be setup between domains.
 SPN must be successfully registered for the SQL Server Service to be identified on the network.
 ------------------
+Network connectivity
+https://learn.microsoft.com/en-us/troubleshoot/sql/database-engine/connect/consistent-sql-network-connectivity-issue
+
+Test-NetConnection <ServerName>.<DomainName>.com -Port 1433 to test the network connection to a SQL Server instance.
+ telnet <ServerName>.<DomainName>.COM 1433.
+Can you connect to the server using a UDL file if step 2 works?
+<ServerName>.<DomainName>.com,1433.
+
+Intermitent connection issues
+
+https://learn.microsoft.com/en-us/troubleshoot/sql/database-engine/connect/intermittent-periodic-authentication
 
 
