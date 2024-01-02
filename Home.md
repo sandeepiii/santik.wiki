@@ -41,4 +41,21 @@ https://www.mssqltips.com/sqlservertip/6381/sql-server-sysdmexecqueryplan-query-
 3 https://www.sqlservercentral.com/forums/topic/trying-to-retrieve-actual-execution-plan-returns-null
 4 Troubleshoot query which seems not to end 
 https://learn.microsoft.com/en-us/troubleshoot/sql/database-engine/performance/troubleshoot-never-ending-query?tabs=2008-2014
+Connectivity issue some common
+5 https://learn.microsoft.com/en-us/troubleshoot/sql/database-engine/connect/resolve-connectivity-errors-overview
+
+Cannot generate SSPI context" error when using Windows authentication to connect SQL Server
+Check in sql logs if there is any errors in registering SPN.
+By removing the SPN's from AD , it will use windows and will not go to kerberos
+SELECT auth_scheme FROM sys.dm_exec_connections 
+WHERE session_id = @@SPID;
+------------------------------------------------------
+setspn -L <Domain\SQL Service Account Name> e.g setspn -L hereusa\nan49064
+
+Prerequisites when configuring SQL Server to use Kerberos Authentication
+All client and servers should be joined to a domain.
+If the clients and servers are in different domains then a two-way trust must be setup between domains.
+SPN must be successfully registered for the SQL Server Service to be identified on the network.
+------------------
+
 
