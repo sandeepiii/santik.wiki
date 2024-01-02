@@ -37,3 +37,5 @@ qs.total_logical_reads + qs.total_logical_writes DESC;
 
 2.Query plans are coming blank
 https://www.mssqltips.com/sqlservertip/6381/sql-server-sysdmexecqueryplan-query-plan-is-null/#:~:text=This%20means%20if%20there%20are,NULL%20for%20the%20query_plan%20column.
+
+3 https://www.sqlservercentral.com/forums/topic/trying-to-retrieve-actual-execution-plan-returns-null
