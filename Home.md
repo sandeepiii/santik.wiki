@@ -39,3 +39,6 @@ qs.total_logical_reads + qs.total_logical_writes DESC;
 https://www.mssqltips.com/sqlservertip/6381/sql-server-sysdmexecqueryplan-query-plan-is-null/#:~:text=This%20means%20if%20there%20are,NULL%20for%20the%20query_plan%20column.
 
 3 https://www.sqlservercentral.com/forums/topic/trying-to-retrieve-actual-execution-plan-returns-null
+4 Troubleshoot query which seems not to end 
+https://learn.microsoft.com/en-us/troubleshoot/sql/database-engine/performance/troubleshoot-never-ending-query?tabs=2008-2014
+
