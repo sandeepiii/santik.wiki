@@ -68,5 +68,5 @@ Can you connect to the server using a UDL file if step 2 works?
 Intermitent connection issues
 
 https://learn.microsoft.com/en-us/troubleshoot/sql/database-engine/connect/intermittent-periodic-authentication
-
+https://www.mssqltips.com/sqlservertip/3449/making-sql-server-metadata-queries-easier-with-these-new-views/
 
