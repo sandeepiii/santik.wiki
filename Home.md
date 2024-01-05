@@ -70,3 +70,62 @@ Intermitent connection issues
 https://learn.microsoft.com/en-us/troubleshoot/sql/database-engine/connect/intermittent-periodic-authentication
 https://www.mssqltips.com/sqlservertip/3449/making-sql-server-metadata-queries-easier-with-these-new-views/
 https://learn.microsoft.com/en-us/sql/sql-server/?view=sql-server-ver16
+
+Blocking script 
+--wait_time is milliseconds
+Declare @message nvarchar(max)
+set @message='There is a blocking on . Please check the attached file for more details.';
+If exists (select * from sys.dm_exec_requests where wait_type like 'LCK%' and blocking_session_id<>0 and wait_time>300000)  
+BEGIN
+EXEC msdb.dbo.sp_send_dbmail @profile_name='DBAmail', --- Change the Profile Name
+@recipients='gmail', ---Change the recipient email address
+@subject='ALERT: Blockings found on server ', --- Change the server name
+@body=@message,
+@body_format = 'HTML',
+@query=N'SELECT SPID,ER.percent_complete, 
+    CAST(((DATEDIFF(s,start_time,GetDate()))/3600) as varchar) + '' hours '' 
+        + CAST((DATEDIFF(s,start_time,GetDate())%3600)/60 as varchar) + ''min, '' 
+        + CAST((DATEDIFF(s,start_time,GetDate())%60) as varchar) + '' sec'' as running_time, 
+ER.command,ER.blocking_session_id, waittype,waittime,  
+DB_NAME(SP.DBID) AS DBNAME, 
+SUBSTRING(est.text, (ER.statement_start_offset/2)+1,  
+        ((CASE ER.statement_end_offset 
+         WHEN -1 THEN DATALENGTH(est.text) 
+         ELSE ER.statement_end_offset 
+         END - ER.statement_start_offset)/2) + 1) AS QueryText, 
+TEXT,CPU,HOSTNAME,LOGIN_TIME,LOGINAME, 
+SP.status,PROGRAM_NAME,NT_DOMAIN, NT_USERNAME 
+FROM SYSPROCESSES SP  
+INNER JOIN sys.dm_exec_requests ER 
+ON sp.spid = ER.session_id 
+CROSS APPLY SYS.DM_EXEC_SQL_TEXT(er.sql_handle) EST 
+WHERE blocking_session_id<>0
+ORDER BY CPU DESC
+go
+PRINT ''LEAD BLOCKERS''
+go
+DECLARE @SPID table (ID int)
+
+insert @SPID select spid 
+  from  master..sysprocesses a
+ where  exists ( select b.*
+    from master..sysprocesses b
+    where b.blocked > 0 and
+   b.blocked = a.spid ) and not
+ exists ( select b.*
+     from master..sysprocesses b
+    where b.blocked > 0 and
+   b.spid = a.spid ) 
+select sp.spid,sp.blocked,sp.cmd,
+CAST(((DATEDIFF(s,sp.last_batch,GetDate()))/3600) as varchar) + '' hour(s), '' 
+        + CAST((DATEDIFF(s,sp.last_batch,GetDate())%3600)/60 as varchar) + ''min, '' 
+        + CAST((DATEDIFF(s,sp.last_batch,GetDate())%60) as varchar) + '' sec'' as running_time
+,sp.waittime,sp.waitresource,db_name(sp.dbid) dbname,sp.status,sp.cpu ,sp.hostname,sp.program_name,sp.loginame,est.text AS QueryText
+ from sys.sysprocesses sp cross apply sys.dm_exec_sql_text(sql_handle) est
+ where sp.spid in (select * from @SPID)',
+@attach_query_result_as_file = 1,
+@query_attachment_filename = 'blockings_log.csv',
+@query_result_separator='	',
+@query_result_no_padding=0,
+@query_result_width=32767 ;
+END;
