@@ -129,3 +129,16 @@ CAST(((DATEDIFF(s,sp.last_batch,GetDate()))/3600) as varchar) + '' hour(s), ''
 @query_result_no_padding=0,
 @query_result_width=32767 ;
 END;
+
+
+
+---------------------------------------------------------------------------------------------------------------
+
+SELECT configuration_id, name, value, value_for_secondary  
+FROM sys.database_scoped_configurations;
+
+DBCC FREEPROCCACHE
+OPTIMIZE_FOR_SEQUENTIAL_KEY index option
+https://learn.microsoft.com/en-us/sql/relational-databases/databases/view-or-change-the-properties-of-a-database?view=sql-server-ver16
+
+https://techcommunity.microsoft.com/t5/sql-server-blog/behind-the-scenes-on-optimize-for-sequential-key/ba-p/806888#:~:text=In%20SQL%20Server%202019%20CTP%203.1%20a%20new,an%20issue%20known%20as%20last%20page%20insert%20contention.
